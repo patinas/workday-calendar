@@ -146,3 +146,11 @@ test('English and Danish copy stay in step',()=>{
  assert.deepEqual(strings(copy.en).map(([key])=>key).sort(),strings(copy.da).map(([key])=>key).sort());
  for(const lang of ['en','da'])for(const [key,value] of strings(copy[lang]))assert.ok(value.trim(),`${lang}.${key} is empty`);
 });
+
+test('nothing is parked off-screen: the skip link is clipped until it has focus',()=>{
+ for(const r of rules)for(const property of ['left','right','margin-left','text-indent']){
+  const value=px(r.decl[property]);
+  assert.ok(value===null||value>-1000,`${r.selectors.join(',')} sets ${property}:${r.decl[property]}`);
+ }
+ assert.equal(declared('.skip-link:not(:focus)','clip-path'),'inset(50%)');
+});
