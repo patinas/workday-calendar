@@ -1,3 +1,6 @@
+/* Hallmark · checked: 2026-12-07 · genre: modern-minimal (inferred: a utility calculator with a locked brand)
+ * fixed: 34, 50, 54, 63, 67, text under 12px, 44px link targets, disabled field state · structural: none
+ * built: the project · redesign: polish · v2.0.0 */
 /* DayFjord: paper, fjord green, clay. No gradients or decorative stock cards. */
 :root{color-scheme:light;--paper:#f6f4ee;--ink:#183f3c;--muted:#4f615b;--line:#c9d0c8;--blue:#183f3c;--soft:#edf0e8;--mint:#e6eee6;--clay:#a24f36}
 *{box-sizing:border-box}html,body{overflow-x:clip}body{margin:0;font:16px/1.6 Arial,Helvetica,sans-serif;color:var(--ink);background:var(--paper)}a{color:var(--ink);text-underline-offset:4px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}header,main,footer{max-width:1120px;margin:auto;padding:24px 32px}header{display:flex;justify-content:space-between;align-items:center;gap:24px;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:0}.brand-mark{flex-shrink:0}.brand-name{font:30px/1.15 Georgia,'Times New Roman',serif;letter-spacing:-.035em}.brand-tool{display:block;font:12px/1.5 Arial,Helvetica,sans-serif;letter-spacing:0;color:var(--muted);margin-top:4px}header>div{flex-shrink:0}.language-label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
