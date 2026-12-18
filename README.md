@@ -30,7 +30,7 @@ Sources are linked on the method pages. Borger.dk holiday rules and the Ministry
 
 ## Free deployment
 
-Deploy `dist/` as **Cloudflare Pages static assets only**. Do not add Functions, Workers, D1, R2, AI or a paid plan. Static asset requests are free and unlimited per Cloudflare documentation. CI targets a self-hosted Linux x64 runner only, never paid hosted minutes. Do not run workflows against untrusted pull-request code on a privileged runner.
+Deploy `dist/` as **Cloudflare Pages static assets only**. Do not add Functions, Workers, D1, R2, AI or a paid plan. Static asset requests are free and unlimited per Cloudflare documentation. CI uses the standard GitHub-hosted Ubuntu runner for this public repository. The workflow has read-only permissions, does not persist checkout credentials, and receives no deployment secrets. Do not route checks to a self-hosted runner.
 
 ## Monetization readiness, not activation
 
