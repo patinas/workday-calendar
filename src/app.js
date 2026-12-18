@@ -15,10 +15,12 @@ function settings(){
 function format(date){return new Intl.DateTimeFormat(lang==='da'?'da-DK':'en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(parseDate(date));}
 function clearResult(){result=null;$('error').hidden=true;$('result-content').hidden=true;$('result-empty').hidden=false;$('result-actions').hidden=true;$('excluded-details').hidden=true;$('status').textContent='';}
 for(const button of document.querySelectorAll('[data-mode]'))button.addEventListener('click',()=>{
- mode=button.dataset.mode;for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-selected',String(b===button));
+ mode=button.dataset.mode;for(const b of document.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b===button));
+ $('ui-form-heading').textContent=mode==='count'?t.count:t.add;
+ $('ui-ready-text').textContent=mode==='count'?t.readyText:(lang==='da'?'Vælg en startdato og et antal arbejdsdage.':'Choose a start date and a number of working days.');
  $('end-field').hidden=mode!=='count';$('amount-field').hidden=mode!=='add';$('endpoints').hidden=mode!=='count';$('amount-help').hidden=mode!=='add';clearResult();
 });
-$('calculator').addEventListener('input',clearResult);
+$('calculator').addEventListener('input',()=>{clearResult();updateExtraCount();});
 $('calculator').addEventListener('submit',event=>{
  event.preventDefault();clearResult();
  try{
@@ -30,7 +32,8 @@ $('calculator').addEventListener('submit',event=>{
   }
   $('result-empty').hidden=true;$('result-content').hidden=false;$('result-title').textContent=mode==='count'?t.result:t.resultDate;
   $('main-result').className=mode==='count'?'number':'date-result';$('main-result').textContent=mode==='count'?new Intl.NumberFormat(lang).format(result.working):format(result.end);
-  $('main-label').textContent=mode==='count'?t.working:t.amountHelp;
+  $('main-label').textContent=mode==='count'?unit(result.working):'';
+  showResult(s);
   $('metrics').hidden=mode!=='count';$('total-result').textContent=result.total??'';$('excluded-result').textContent=result.excluded??'';
   $('export-actions').hidden=mode!=='count';$('export-help').hidden=mode!=='count';$('result-actions').hidden=false;
   const excluded=result.rows.filter(r=>r.reason);$('excluded-details').hidden=mode!=='count';const body=$('excluded-body');body.replaceChildren();
@@ -52,3 +55,40 @@ try{
  const state=JSON.parse(sessionStorage.getItem('workday-state')||'null');
  if(state){for(const field of ['start','end','amount','extra'])if(state[field]!==undefined)$(field).value=state[field];for(const [field,key] of [['denmark','denmark'],['include-start','includeStart'],['include-end','includeEnd']])$(field).checked=state[key];for(const e of document.querySelectorAll('[data-weekday]'))e.checked=state.weekdays.includes(Number(e.dataset.weekday));for(const e of document.querySelectorAll('[data-extra]'))e.checked=state.optional.includes(e.dataset.extra);if(state.mode==='add')document.querySelector('[data-mode=add]').click();}
 }catch{}
+
+const isDa=lang==='da';
+const locale=isDa?'da-DK':'en-GB';
+function unit(n){return isDa?(n===1?'arbejdsdag':'arbejdsdage'):(n===1?'working day':'working days');}
+function updateExtraCount(){
+ const entries=$('extra').value.split(/[\n,]/).map(x=>x.trim()).filter(Boolean);
+ const unique=new Set(entries.filter(value=>{try{parseDate(value);return true;}catch{return false;}}));
+ $('ui-extra-count').textContent=String(unique.size+document.querySelectorAll('[data-extra]:checked').length);
+}
+function showResult(settings){
+ const count=mode==='count';
+ $('ui-count-rows').hidden=!count;
+ $('ui-excluded-badge').hidden=!count;
+ $('ui-excluded-badge').textContent=count?`${result.excluded} ${isDa?'udeladt':'excluded'}`:'';
+ const rangeFormat=new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+ const range=count?rangeFormat.formatRange(parseDate(result.start),parseDate(result.end)):rangeFormat.format(parseDate(result.start));
+ const endpointText=settings.includeStart&&settings.includeEnd?(isDa?'begge datoer med':'both dates included'):'';
+ const weekText=settings.weekdays.join(',')==='1,2,3,4,5'?(isDa?'man. til fre.':'Mon to Fri'):'';
+ const offset=`${new Intl.NumberFormat(locale,{signDisplay:'exceptZero'}).format(result.amount??0)} ${unit(Math.abs(result.amount??0))}`;
+ $('ui-result-context').textContent=count?[range,endpointText,weekText].filter(Boolean).join(' · '):`${range} · ${offset}`;
+ const tiles=$('ui-day-tiles');tiles.replaceChildren();
+ $('ui-preview-note').textContent=count?(result.rows.length>5?(isDa?`Viser de første 5 af ${result.rows.length} datoer.`:`Showing the first 5 of ${result.rows.length} dates.`):''):'';
+ if(!count)return;
+ const weekday=new Intl.DateTimeFormat(locale,{weekday:'short',timeZone:'UTC'});
+ const day=new Intl.DateTimeFormat(locale,{day:'numeric',month:'short',timeZone:'UTC'});
+ for(const row of result.rows.slice(0,5)){
+  const d=parseDate(row.date),tile=document.createElement('li'),head=document.createElement('span'),date=document.createElement('time'),status=document.createElement('span');
+  const reason=row.reason;
+  tile.className=reason?'ui-tile-excluded':'ui-tile-counted';head.textContent=weekday.format(d);
+  date.dateTime=row.date;date.textContent=day.format(d).replace(/\.$/,'');
+  status.textContent=reason?(isDa?'Udeladt':'Excluded'):(isDa?'✓ Talt':'✓ Counted');
+  if(reason)status.setAttribute('aria-label',`${status.textContent}: ${t.holidays[reason]}`);
+  tile.append(head,date,status);tiles.append(tile);
+ }
+}
+for(const b of document.querySelectorAll('[data-ui-language]'))b.addEventListener('click',()=>{if(b.dataset.uiLanguage!==lang){$('language').value=b.dataset.uiLanguage;$('language').dispatchEvent(new Event('change'));}});
+updateExtraCount();
