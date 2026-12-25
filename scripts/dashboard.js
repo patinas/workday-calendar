@@ -39,5 +39,4 @@ export function dashboard(l,t,optional){const da=l==='da';return `<a class="skip
   </aside>
 </div>
 <p class="ui-local">${da?'Beregnes på din enhed. Kun til planlægning.':'Calculated on your device. For planning only.'}</p>
-<p class="ui-ad">${da?'Annonceplads (inaktiv)':'Ad space (inactive)'}</p>
 <details class="ui-faq"><summary>${t.faq}</summary><p>${t.guideText}</p>${[1,2,3,4,5].map(i=>`<details><summary>${t['q'+i]}</summary><p>${t['a'+i]}</p></details>`).join('')}</details>`;}

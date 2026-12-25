@@ -24,5 +24,12 @@ test('nontracking publisher verification and operator disclosure',()=>{
   const home=readFileSync(`dist/${lang}/index.html`,'utf8');
   assert.ok(home.includes('src="/consent.js"'));
   assert.ok(home.includes('data-privacy-settings'));
+  for(const p of ['about/','holidays/','working-days-2026/','working-days-2027/','guide/']){
+   const page=readFileSync(`dist/${lang}/${p}index.html`,'utf8');
+   assert.ok(page.includes('<meta name="google-adsense-account" content="ca-pub-1398772381037303">'));
+   assert.ok(page.includes('<h1>'));
+  }
  }
+ const sitemap=readFileSync('dist/sitemap.xml','utf8');
+ for(const p of ['/en/about/','/da/about/','/en/holidays/','/da/holidays/','/en/working-days-2027/','/da/working-days-2027/'])assert.ok(sitemap.includes(p));
 });
